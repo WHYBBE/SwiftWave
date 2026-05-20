@@ -91,23 +91,20 @@ struct ContentView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 4)
 
-            ScrollView {
-                switch selectedTab {
-                case 0:
+            if selectedTab == 0 {
+                ScrollView {
                     headerView(info: info)
-                case 1:
-                    WaveformView(
-                        samples: info.samples,
-                        sampleRate: info.sampleRate,
-                        numChannels: info.numChannels,
-                        bitsPerSample: info.bitsPerSample,
-                        dataSize: info.dataSize,
-                        numSamples: info.numSamples
-                    )
-                    .padding(12)
-                default:
-                    EmptyView()
                 }
+            } else {
+                WaveformView(
+                    samples: info.samples,
+                    sampleRate: info.sampleRate,
+                    numChannels: info.numChannels,
+                    bitsPerSample: info.bitsPerSample,
+                    dataSize: info.dataSize,
+                    numSamples: info.numSamples,
+                    totalDuration: Double(info.numSamples) / Double(info.sampleRate)
+                )
             }
         }
     }

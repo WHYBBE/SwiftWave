@@ -338,12 +338,13 @@ class WaveFileParser {
                 let totalSamples = subChunkSize / bytesPerSample / numChannels
 
                 var samples: [Float] = []
-                let maxSamples = min(totalSamples, 50000)
+                let maxSamples = 50000
 
                 if audioFormat == 1 {
                     switch bitsPerSample {
                     case 16:
-                        for i in 0..<maxSamples {
+                        let step = max(totalSamples / maxSamples, 1)
+                        for i in stride(from: 0, to: totalSamples, by: step) {
                             let sampleOffset = dataStart + i * bytesPerSample * numChannels
                             guard sampleOffset + 2 <= data.count else { break }
                             let lo = UInt16(data[sampleOffset])
@@ -352,14 +353,16 @@ class WaveFileParser {
                             samples.append(Float(val) / Float(Int16.max))
                         }
                     case 8:
-                        for i in 0..<maxSamples {
+                        let step = max(totalSamples / maxSamples, 1)
+                        for i in stride(from: 0, to: totalSamples, by: step) {
                             let sampleOffset = dataStart + i * numChannels
                             guard sampleOffset < data.count else { break }
                             let val = UInt8(data[sampleOffset])
                             samples.append((Float(val) - 128.0) / 128.0)
                         }
                     case 24:
-                        for i in 0..<maxSamples {
+                        let step = max(totalSamples / maxSamples, 1)
+                        for i in stride(from: 0, to: totalSamples, by: step) {
                             let sampleOffset = dataStart + i * 3 * numChannels
                             guard sampleOffset + 3 <= data.count else { break }
                             let b0 = Int32(data[sampleOffset])
@@ -370,7 +373,8 @@ class WaveFileParser {
                             samples.append(Float(signExtended) / Float(0x7FFFFF))
                         }
                     case 32:
-                        for i in 0..<maxSamples {
+                        let step = max(totalSamples / maxSamples, 1)
+                        for i in stride(from: 0, to: totalSamples, by: step) {
                             let sampleOffset = dataStart + i * 4 * numChannels
                             guard sampleOffset + 4 <= data.count else { break }
                             let lo = UInt32(data[sampleOffset])
@@ -384,7 +388,8 @@ class WaveFileParser {
                         break
                     }
                 } else if audioFormat == 3 && bitsPerSample == 32 {
-                    for i in 0..<maxSamples {
+                    let step = max(totalSamples / maxSamples, 1)
+                    for i in stride(from: 0, to: totalSamples, by: step) {
                         let sampleOffset = dataStart + i * 4 * numChannels
                         guard sampleOffset + 4 <= data.count else { break }
                         let val = data[sampleOffset..<sampleOffset+4].withUnsafeBytes { ptr -> Float in
